@@ -113,6 +113,7 @@ Homebrew でインストールするパッケージ一覧。
 - obsidian
 - postman
 - raycast
+- rekordbox
 - slack
 - tradingview
 - visual-studio-code
