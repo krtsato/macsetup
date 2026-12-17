@@ -46,6 +46,7 @@ Homebrew でインストールするパッケージ一覧。
 - argocd
 - aws-sam-cli
 - awscli
+- axe
 - azure-cli
 - buf
 - bun
