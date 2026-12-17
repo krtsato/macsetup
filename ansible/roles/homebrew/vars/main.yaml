@@ -4,6 +4,7 @@ formulas:
   - argocd
   - aws-sam-cli
   - awscli
+  - axe
   - azure-cli
   - buf
   - bun
