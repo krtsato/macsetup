@@ -41,7 +41,6 @@ Homebrew でインストールするパッケージ一覧。
 
 ### Formulae
 
-- actionlint
 - ansible
 - argocd
 - aws-sam-cli
@@ -73,6 +72,7 @@ Homebrew でインストールするパッケージ一覧。
 - pup
 - redis
 - ripgrep
+- shellcheck
 - starship
 - uv
 - watch
