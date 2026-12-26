@@ -1,5 +1,4 @@
 formulas:
-  - actionlint
   - ansible
   - argocd
   - aws-sam-cli
@@ -31,6 +30,7 @@ formulas:
   - pup
   - redis
   - ripgrep
+  - shellcheck
   - starship
   - uv
   - watch
