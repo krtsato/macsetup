@@ -44,7 +44,6 @@ link_dotfiles() {
     [.gitconfig.awa]=~/.gitconfig.awa
     [.gitignore.global]=~/.gitignore.global
     [.npmrc]=~/.npmrc
-    [.textlintrc.json]=~/.textlintrc.json
     [.vscode_extensions_list]=~/.vscode/.vscode_extensions_list
     [.vscode_extensions_list_insiders]=~/.vscode-insiders/.vscode_extensions_list_insiders
     [.zcompdump]=~/.zcompdump
