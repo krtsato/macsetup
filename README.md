@@ -9,6 +9,8 @@ GUI 設定など手作業が必要な箇所は、そのまま手作業として�
 | 新しい Mac を用意する | [新しい Mac を用意する](#新しい-mac-を用意する)（このファイル） |
 | Mac を買い替えて、夜間の自動実行を移す | [Mac を買い替えて夜間の自動実行を移す](#mac-を買い替えて夜間の自動実行を移す) と [docs/cutover.md](docs/cutover.md) |
 | 命令の一覧を見る | [Make タスク](#make-タスク) |
+| ロールの役割と順序 | [docs/roles.md](docs/roles.md) |
+| runner と夜間の起動 | [docs/runners.md](docs/runners.md) |
 | 点検（`make doctor`）の詳細 | [docs/doctor.md](docs/doctor.md) |
 | 秘密と記録を運ぶ（`make secrets-*`）の詳細 | [docs/secrets.md](docs/secrets.md) |
 | AI エージェント向けの作業ガイド | [CLAUDE.md](CLAUDE.md) |
@@ -79,7 +81,7 @@ make setup EXTRA_VARS="sudo_pass=YOUR_PASSWORD"
 
 - macOS ロールが NVRAM を触るため、sudo パスワード（`sudo_pass` か `--ask-become-pass`）が必須です
 - GitHub ロールの途中で `gh` に未ログインだと、`gh auth login -h github.com -s admin:public_key` を求めるプロンプトが出ます。表示に従ってブラウザで認証します（先に済ませておくと止まりません）
-- runner と夜間の起動は、**登録と常駐の設定まで作り、起動しません**（旧い Mac と同じ夜を二重に起動しないため。起動は[切り替えの時だけ](#runner-と夜間の起動の起動切り替えの時だけ)）
+- runner と夜間の起動は、**登録と常駐の設定まで作り、起動しません**（旧い Mac と同じ夜を二重に起動しないため。起動は[切り替えの時だけ](docs/runners.md)）
 
 うまくいった印: プレイブックが最後まで終わり、失敗が 0 件です。
 
@@ -117,7 +119,7 @@ make doctor PHASE=pre-import
 ## Mac を買い替えて夜間の自動実行を移す
 
 投資のパイプラインは、GitHub の定期実行ではなく**この Mac から**夜間に起こしています
-（理由は[夜間の起動](#夜間の起動)）。買い替えて設定を忘れると、夜が丸ごと消えます。
+（理由は[docs/runners.md](docs/runners.md)）。買い替えて設定を忘れると、夜が丸ごと消えます。
 
 手順書は [docs/cutover.md](docs/cutover.md) です（14 手順・戻し方つき）。流れは次の 3 つです。
 
@@ -177,64 +179,9 @@ make setup \
 
 ## Ansible のロールが行うこと
 
-`make setup`（`make playbook`）は、次の順に実行します。
+16 のロールを `ansible/exec.yaml` の順に流します。役割と順序の理由は [docs/roles.md](docs/roles.md) にあります。
 
-| 順序 | ロール | 役割 |
-| --- | --- | --- |
-| 1 | `dotfiles_repo` | `~/dev/me/dotfiles` を clone/pull（Brewfile 取得含む） |
-| 2 | `homebrew` | Brewfile でインストール → 同ファイルに dump |
-| 3 | `macos` | `osx_defaults` で macOS 設定適用（ダークモード固定、キーリピート高速(InitialKeyRepeat=13/KeyRepeat=1)、トラックパッド速度最速、Dock アプリ初期化、Finder 表示(隠しファイル/拡張子/ステータスバー/パスバー)、バッテリー残量表示、スクショ保存設定(名前img/日付なし/~/Desktop/tmp)など） |
-| 4 | `dotfiles` | `./scripts/link-symbolic-dotfiles.sh` を非対話実行 |
-| 5 | `github` | gh ログイン確認 → `setup-github-ssh.sh` で鍵登録 |
-| 6 | `repos` | 手元の複製 10 本（runner を置く 6 本・変数が指す 6 本・watcher の和）を無いものだけ SSH（`git@github.com:krtsato/<name>.git`）で複製。場所は GitHub の repo variable `*_CLONE_DIR` を実行時に読む。既存の複製は pull もせず、git でない・origin が違うときは止める |
-| 7 | `mcp` | dotfiles の `mcp/apply.py` で、場所ごとの MCP サーバーの設定（Claude Code・Codex）を書き出す。公開できない値（`~/.config/mcp-servers/values.json`）が無い間は、値の要るサーバーだけ抜けて先へ進む |
-| 8 | `mise` | `./scripts/install-mise-tools.sh` |
-| 9 | `uv_tools` | `uv tool install` で版を固定した道具を入れる（NotebookLM の `nlm` 0.9.6。版は `roles/uv_tools/defaults`） |
-| 10 | `go` | Go ツールを `go install`（mise shims を PATH に含めて実行） |
-| 11 | `npm` | npm グローバルパッケージを `npm install -g`（mise shims を PATH に含めて実行）。textlint は Homebrew に formula がないため npm で導入する |
-| 12 | `agent_skills` | 他人が配布する agent skill を `npx skills add <配布元> --skill <名前> -g` で入れる（Herdr の `herdr`）。入っていないものだけ。一覧は `roles/agent_skills/defaults` |
-| 13 | `vscode` | `./scripts/install-vscode-extensions.sh` |
-| 14 | `runners` | 自前の runner（GitHub Actions の self-hosted runner）6 体を登録し、常駐の設定（plist）まで作る。起動は `runners_enabled=true` のときだけ（既定は停止） |
-| 15 | `nightly_launcher` | `krtsato/watcher` を取得し、その `plan.json` の枠ごとに LaunchAgent を生成して登録。読み込むのは `nightly_launcher_enabled=true` か、既に読み込み済みの枠だけ |
-| 16 | `moomoo` | trade-moomoo の定義から OpenD（moomoo の API ゲートウェイ）のログ掃除 LaunchAgent を入れ、SDK のコンテナ image `moomoo-sdk:latest` が無ければ作る（Docker Desktop が動いていなければ知らせて先へ進む） |
-
-別の命令で動くロール（`make playbook` には入りません）:
-
-| ロール | 命令 | 役割 |
-| --- | --- | --- |
-| `doctor` | `make doctor` | 点検（読むだけ）。[docs/doctor.md](docs/doctor.md) |
-| `secrets` | `make secrets-*` | 秘密と記録の持ち出し・持ち込み。[docs/secrets.md](docs/secrets.md) |
-
-### runner と夜間の起動の起動（切り替えの時だけ）
-
-新しい Mac では、runner（`runners`）と夜間の起動（`nightly_launcher`）は**登録と常駐の設定まで作り、起動しません**
-（旧い Mac と同じ夜を二重に起動しないため）。旧い Mac が止まって空になったのを確かめてから、次を流します。
-
-```sh
-make playbook EXTRA_VARS='runners_enabled=true nightly_launcher_enabled=true'
-```
-
-登録済みの Mac（この Mac など）で既定のまま流しても、動いている runner は止まりません。
-
-### 夜間の起動
-
-夜間の起動とは、決まった時刻に投資のパイプラインを起こす LaunchAgent（`nightly_launcher` ロールが作ります）です。
-投資のパイプラインは、GitHub の定期実行ではなく**この Mac から**決まった時刻に起こします
-（GitHub の予定は 12 分〜10 時間遅れ、時刻を選べないため）。つまり **Mac の設定がパイプラインの一部**で、
-買い替えて設定を忘れると夜が丸ごと消えます。
-
-| | |
-| --- | --- |
-| **時刻と順序の正本** | **`krtsato/watcher` の `cmd/nightly-launcher/plan.json`**。ここには書きません |
-| ロールがすること | その `plan.json` を読み、**枠ごとに** LaunchAgent を生成して登録する |
-| 設計と運用 | [watcher の docs/launcher.md](https://github.com/krtsato/watcher/blob/main/docs/launcher.md) |
-
-**正本をここに置かないのは、2 か所に書けば必ず片方が古くなるからです。** 時刻・順序・依存・曜日は
-夜間の起動のコードが解釈するものなので、そのコードの隣に置いています。
-
-**`plan.json` を変えたら `make playbook` を流してください。** LaunchAgent は設定時に書き出されるので、
-流し忘れると Mac は古い時刻で起き、夜間の起動は「枠の時刻から離れすぎています」と言って**毎晩何もしません**。
-見張り（`krtsato/watcher`）が数日後に報告しますが、気づくのは遅れます。
+**新しい Mac では、runner と夜間の起動は登録と常駐の設定まで行い、起動しません**（既に動いている Mac で流しても止まりません）。起動の仕方と、夜間の時刻を変えるときの手順は [docs/runners.md](docs/runners.md) にあります。
 
 ## 手動作業
 
@@ -289,13 +236,6 @@ CLI では変更できない、または sudo 権限が必要な項目は GUI（
 | `make doctor` が失敗する | 失敗は項目名つきで一覧に出る。[docs/doctor.md](docs/doctor.md) の PHASE ごとの期待と見比べる |
 | `make secrets-*` が「前回の途中で止まった跡がある」と言う | `make secrets-recover` を流す（[docs/secrets.md](docs/secrets.md)） |
 
-## 検査（テスト）
+## 変更するとき
 
-| 命令 | 確かめること |
-| --- | --- |
-| `scripts/test-repos.sh` | 手元の複製の取得（無いものだけ複製・既存に触らない・git でない/origin が違うとき止まる） |
-| `scripts/test-runners.sh` | runner の登録（偽の `gh`・`launchctl`・`config.sh` を使う） |
-| `scripts/test-nightly-launcher.sh` | 夜間の起動の読み込み規則 |
-| `scripts/test-cutover.sh` | 切り替えの道具（確認対象 29 件・試し実行 18 本・夜間で確かめる 7 本を固定） |
-| `scripts/test-secrets.sh` | 秘密と記録の持ち出し・持ち込み（偽のホーム） |
-| `scripts/test-doctor.sh` | 点検（壊して確かめる。遅い） |
+決まりと検査の一覧は [CLAUDE.md](CLAUDE.md) にあります。

@@ -67,3 +67,5 @@ NotebookLM のプロファイル名は出力へ出さず、`プロファイル1`
 - 点検の本体は `ansible/roles/doctor/files/checks.sh` です。グループごとに `FAIL|`・`WARN|` の行を出し、Ansible が溜めて最後に一覧と失敗にします
 - 入口ファイルの一覧は、ワークフローの `$X_CLONE_DIR/...`・`git archive origin/main`・`git show` の使い方から導出しています。呼び出し先が動いたら一覧も直します
 - プロファイル名は `checks.sh` の shell 変数の中だけで持ち、出力・Ansible の変数へ出しません（`scripts/test-doctor.sh` が全出力を探して 0 件を確かめます）
+- `doctor_phase` に決まった 3 つ以外を渡すと、すぐ失敗します
+- 秘密の値・NotebookLM のプロファイル名は書きません（公開リポジトリ）
