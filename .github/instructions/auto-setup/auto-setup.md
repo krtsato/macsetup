@@ -196,14 +196,6 @@ go install golang.org/x/tools/gopls@latest
 go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@latest
 ```
 
-npm グローバルパッケージをインストール。
-
-textlint は Homebrew に formula がないため npm で導入する。ルールプリセットは textlint と同じ prefix に入れないと解決できないため、1 回の `npm install` にまとめて渡す。
-
-```sh
-npm install -g textlint @textlint-ja/textlint-rule-preset-ai-writing
-```
-
 VSCode Extensions をインストール。
 
 ```sh
