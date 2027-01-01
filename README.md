@@ -181,7 +181,7 @@ make setup \
 
 16 のロールを `ansible/exec.yaml` の順に流します。役割と順序の理由は [docs/roles.md](docs/roles.md) にあります。
 
-**runner と夜間の起動は、登録するだけで起動しません。** 起動の仕方と、夜間の時刻を変えるときの手順は [docs/runners.md](docs/runners.md) にあります。
+**新しい Mac では、runner と夜間の起動は登録と常駐の設定まで行い、起動しません**（既に動いている Mac で流しても止まりません）。起動の仕方と、夜間の時刻を変えるときの手順は [docs/runners.md](docs/runners.md) にあります。
 
 ## 手動作業
 

@@ -9,7 +9,7 @@
 | 3 | `macos` | `osx_defaults` で macOS 設定適用（ダークモード固定、キーリピート高速(InitialKeyRepeat=13/KeyRepeat=1)、トラックパッド速度最速、Dock アプリ初期化、Finder 表示(隠しファイル/拡張子/ステータスバー/パスバー)、バッテリー残量表示、スクショ保存設定(名前img/日付なし/~/Desktop/tmp)など） |
 | 4 | `dotfiles` | `./scripts/link-symbolic-dotfiles.sh` を非対話実行 |
 | 5 | `github` | gh ログイン確認 → `setup-github-ssh.sh` で鍵登録 |
-| 6 | `repos` | 手元の複製 10 本（runner を置く 6 本・変数が指す 6 本・watcher の和）を無いものだけ SSH（`git@github.com:krtsato/<name>.git`）で複製。場所は GitHub の repo variable `*_CLONE_DIR` を実行時に読む。既存の複製は pull もせず、git でない・origin が違うときは止める |
+| 6 | `repos` | 手元の複製 10 本（runner を置く 6 本・変数が指す 6 本・watcher の和）を無いものだけ SSH（`git@github.com:krtsato/<name>.git`）で複製。場所は、変数が指す 6 本は GitHub の repo variable `*_CLONE_DIR` を実行時に読み、残り 4 本は `repos_root` の下に置く。既存の複製は pull もせず、git でない・origin が違うときは止める |
 | 7 | `mcp` | dotfiles の `mcp/apply.py` で、場所ごとの MCP サーバーの設定（Claude Code・Codex）を書き出す。公開できない値（`~/.config/mcp-servers/values.json`）が無い間は、値の要るサーバーだけ抜けて先へ進む |
 | 8 | `mise` | `./scripts/install-mise-tools.sh` |
 | 9 | `uv_tools` | `uv tool install` で版を固定した道具を入れる（NotebookLM の `nlm` 0.9.6。版は `roles/uv_tools/defaults`） |
@@ -25,8 +25,8 @@
 
 | ロール | 命令 | 役割 |
 | --- | --- | --- |
-| `doctor` | `make doctor` | 点検（読むだけ）。[docs/doctor.md](docs/doctor.md) |
-| `secrets` | `make secrets-*` | 秘密と記録の持ち出し・持ち込み。[docs/secrets.md](docs/secrets.md) |
+| `doctor` | `make doctor` | 点検（読むだけ）。[docs/doctor.md](doctor.md) |
+| `secrets` | `make secrets-*` | 秘密と記録の持ち出し・持ち込み。[docs/secrets.md](secrets.md) |
 
 ## 順序の理由
 

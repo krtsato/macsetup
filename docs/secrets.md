@@ -89,6 +89,7 @@ scripts/test-secrets.sh                                     # 偽のホームで
 
 ## 保守する人向けの決まり
 
+- ロールが受け付けるのは `secrets_action=prepare` だけです（入力を一時ファイルへ書く）。ほかの動作を Ansible へ足しません
 - 本体は `ansible/roles/secrets/files/secrets.sh` です。Makefile が端末へ繋いだまま直接実行し、一時ファイルは recipe の trap で消します
 - `doctor_config_files` の `{profile}` は、GitHub の変数 `NOTEBOOKLM_PROFILE` から実行時に展開します。本物の名前は `secrets.sh` の shell 変数の中だけで持ちます
 - 置く・退避する処理を足すときは、変更の前に意図を記録へ書き、`recover` が実際の状態から各行を判断できるようにします（何度流しても同じ結果）
