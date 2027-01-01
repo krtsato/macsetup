@@ -247,10 +247,12 @@ make secrets-import IMAGE=/Volumes/USB/macsetup-secrets.dmg
 目的: 持ち込みの結果を確かめ、運べなかったログインだけを足します。
 
 ```sh
+~/dev/me/dotfiles/mcp/apply.py     # 持ち込んだ値を使って、MCP サーバーの設定を書き直す
+~/dev/me/dotfiles/mcp/approve.py   # Claude Code の承認と Codex の信頼を登録する（人が流す）
 make doctor PHASE=cutover
 ```
 
-`import` の最後にも流れますが、ここで改めて確認します。**名指しされた物だけ**ログインし直します。
+`import` の最後にも点検は流れます。その時点では MCP サーバーの設定がまだ古いので、警告が 1 件出ます。上の順で直してから、改めて確認します。**名指しされた物だけ**ログインし直します。
 
 | 足りない物 | やること |
 | --- | --- |

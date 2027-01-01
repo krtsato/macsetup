@@ -239,6 +239,16 @@ group_tools() {
   else
     fail "Docker Desktop: 設定ファイル ${settings} が無い"
   fi
+  # 場所ごとの MCP サーバーの設定が、正本（dotfiles の mcp/servers.json）からずれていないか。
+  # 出力には場所とサーバーの名前だけが出て、値は出ない
+  if ! "${home}/dev/me/dotfiles/mcp/apply.py" --check >/dev/null 2>&1; then
+    # 持ち込みの直後（cutover）はまだ書き直していないので、警告にとどめる
+    if [ "${phase}" != ready ]; then
+      warn "MCP サーバーの設定: そろっていない（値の持ち込みの後に ~/dev/me/dotfiles/mcp/apply.py を流す）"
+    else
+      fail "MCP サーバーの設定: 正本とずれている（~/dev/me/dotfiles/mcp/apply.py を流す）"
+    fi
+  fi
 }
 
 # ---------------------------------------------------------------------------------

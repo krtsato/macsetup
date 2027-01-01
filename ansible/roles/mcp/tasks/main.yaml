@@ -1,0 +1,17 @@
+# 場所ごとの MCP サーバーの設定（Claude Code・Codex）を書き出す。正本は dotfiles の mcp/servers.json。
+# repos の後に実行する（~/dev/me などの場所が無いと書き出せない）。
+# 新しい Mac では認証の値（~/.config/mcp-servers/values.json）がまだ無く、終了コード 3 になる。
+# 値を持ち込んだ後に流し直せばよいので、ここでは止めない（足りないままなら make doctor が失敗する）。
+# 承認と信頼の登録（mcp/approve.py）は人が流す。ここからは呼ばない。
+- name: Write the MCP servers of each place for Claude Code and Codex
+  ansible.builtin.command: "{{ lookup('env', 'HOME') }}/dev/me/dotfiles/mcp/apply.py"
+  environment:
+    PATH: /opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+  register: mcp_apply
+  changed_when: mcp_apply.stdout is search('[1-9][0-9]* file\(s\) written')
+  failed_when: mcp_apply.rc not in [0, 3]
+
+- name: Show what is still missing
+  ansible.builtin.debug:
+    msg: "{{ mcp_apply.stderr_lines }}"
+  when: mcp_apply.rc == 3
