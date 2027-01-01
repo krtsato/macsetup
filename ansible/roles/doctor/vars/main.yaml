@@ -92,7 +92,8 @@ doctor_config_files:
     kind: "file"
     class: "auth"
     mode: "0600"
-    required: true
+    # 必須にすると、この項目が無い古いイメージから何も戻せなくなる。欠けていれば tools の点検（apply.py --check）で分かる
+    required: false
     purpose: "MCP サーバーの設定に入れる公開できない値（dotfiles の mcp/servers.json が参照する）"
   - path: ".config/figjam-mcp/token"
     kind: "file"
