@@ -88,6 +88,18 @@ doctor_config_files:
     mode: "0600"
     required: true
     purpose: "Apple Music の media-user-token"
+  - path: ".config/mcp-servers/values.json"
+    kind: "file"
+    class: "auth"
+    mode: "0600"
+    required: true
+    purpose: "MCP サーバーの設定に入れる公開できない値（dotfiles の mcp/servers.json が参照する）"
+  - path: ".config/figjam-mcp/token"
+    kind: "file"
+    class: "auth"
+    mode: "0600"
+    required: false
+    purpose: "FigJam の MCP サーバーとプラグインの合言葉"
   - path: ".codex/auth.json"
     kind: "file"
     class: "auth"

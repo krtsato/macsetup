@@ -24,7 +24,7 @@
 | --- | --- |
 | 秘密と記録 | `~/.config` 配下の認証・処理済みの記録・受け箱と `~/.codex/auth.json`。存在・種別・権限だけ（中身は読まない） |
 | 手元の複製 | 各リポジトリの `*_CLONE_DIR`（8 組）を GitHub から読み、git の複製で origin が一致するか。ワークフローが呼ぶ入口ファイルも |
-| 道具 | `nlm`（固定版）・`docker info`・Docker の host networking・`claude`・`codex`・`gh` |
+| 道具 | 場所ごとの MCP サーバーの設定が正本とずれていないこと・`nlm`（固定版）・`docker info`・Docker の host networking・`claude`・`codex`・`gh` |
 | ログイン | `gh`・管理者権限・`codex`・`claude`・NotebookLM（終了コードだけを見る）。`gh`・`claude`・`codex` は runner と同じ環境（`env -i` と runner の `.path`）でも 1 回確かめる |
 | GitHub 側 | 移行に必須の秘密と変数（名前の有無だけ。全設定の棚卸しではない。秘密 6 組は「移行に必須の組」） |
 | runner と夜間の起動 | `.path` の先頭が mise の shims と、存在しないフォルダの有無（有れば警告）・`SessionCreate=false`・`KeepAlive=true`・`ThrottleInterval=60`・読み込み済みの設定に `KeepAlive` が効いているか（`ready` だけ。plist を直しても読み込み直すまでは古い設定で動く）・停止/online・LaunchAgent の読み込み。GitHub の一覧を読めない失敗と「一覧に無い」失敗は別の文言 |

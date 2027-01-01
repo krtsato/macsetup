@@ -55,15 +55,16 @@ npx markdownlint-cli2 --config ~/dev/me/dotfiles/.markdownlint.yaml <file>
 | 4 | `dotfiles` | `link-symbolic-dotfiles.sh` でシンボリックリンク作成 |
 | 5 | `github` | `gh auth` 確認 ＋ SSH 鍵の生成・登録 |
 | 6 | `repos` | 夜間の自動実行が前提にする手元の複製 10 本を、無いものだけ複製（場所は GitHub の変数から読む。既存は触らない） |
-| 7 | `mise` | `install-mise-tools.sh` で言語ツール |
-| 8 | `uv_tools` | `uv tool install` で版を固定した道具（NotebookLM の `nlm`） |
-| 9 | `go` | `go install` でバイナリ |
-| 10 | `npm` | `npm install -g` でグローバルパッケージ（textlint など） |
-| 11 | `agent_skills` | `npx skills add -g` で他人が配布する agent skill（Herdr の `herdr`）。本体は `~/.agents/skills/` |
-| 12 | `vscode` | `install-vscode-extensions.sh` で拡張機能 |
-| 13 | `runners` | 自前の runner（GitHub Actions の self-hosted runner）6 体を登録し、常駐の設定（plist）まで作る。**起動は `runners_enabled=true` のときだけ**（既定は停止。動いているものは決して止めない） |
-| 14 | `nightly_launcher` | `krtsato/watcher` を取得し、その `plan.json` の枠ごとに LaunchAgent を生成・登録。**読み込むのは `nightly_launcher_enabled=true` か、既に読み込み済みの枠だけ** |
-| 15 | `moomoo` | OpenD（moomoo の API ゲートウェイ）のログ掃除 LaunchAgent を入れ、SDK のコンテナ image が無ければ作る。OpenD 本体は手で入れる |
+| 7 | `mcp` | dotfiles の `mcp/apply.py` で、場所ごとの MCP サーバーの設定（Claude Code・Codex）を書き出す。公開できない値（`~/.config/mcp-servers/values.json`）が無い間は、値の要るサーバーだけ抜けて先へ進む |
+| 8 | `mise` | `install-mise-tools.sh` で言語ツール |
+| 9 | `uv_tools` | `uv tool install` で版を固定した道具（NotebookLM の `nlm`） |
+| 10 | `go` | `go install` でバイナリ |
+| 11 | `npm` | `npm install -g` でグローバルパッケージ（textlint など） |
+| 12 | `agent_skills` | `npx skills add -g` で他人が配布する agent skill（Herdr の `herdr`）。本体は `~/.agents/skills/` |
+| 13 | `vscode` | `install-vscode-extensions.sh` で拡張機能 |
+| 14 | `runners` | 自前の runner（GitHub Actions の self-hosted runner）6 体を登録し、常駐の設定（plist）まで作る。**起動は `runners_enabled=true` のときだけ**（既定は停止。動いているものは決して止めない） |
+| 15 | `nightly_launcher` | `krtsato/watcher` を取得し、その `plan.json` の枠ごとに LaunchAgent を生成・登録。**読み込むのは `nightly_launcher_enabled=true` か、既に読み込み済みの枠だけ** |
+| 16 | `moomoo` | OpenD（moomoo の API ゲートウェイ）のログ掃除 LaunchAgent を入れ、SDK のコンテナ image が無ければ作る。OpenD 本体は手で入れる |
 
 `exec.yaml` に入らないロール: `doctor`（`ansible/doctor.yaml`）・`secrets`（`ansible/secrets.yaml`）。
 
@@ -72,10 +73,11 @@ npx markdownlint-cli2 --config ~/dev/me/dotfiles/.markdownlint.yaml <file>
 | ロール | 先に済んでいること |
 | --- | --- |
 | `repos` | `gh` の認証（5）の後 |
-| `runners` | `gh` の認証（5）と複製（6）・mise（7）の後 |
-| `nightly_launcher` | `gh` の認証（5）と `go`（9） |
+| `mcp` | dotfiles（1）と `repos`（6）の後（`~/dev/me` などの場所が無いと書き出せない） |
+| `runners` | `gh` の認証（5）と複製（6）・mise（8）の後 |
+| `nightly_launcher` | `gh` の認証（5）と `go`（10） |
 | `moomoo` | trade-moomoo の複製（6） |
-| `agent_skills` | dotfiles のリンク（4。`~/.claude` が実体のディレクトリだとリンクを張れない）と mise の node（7） |
+| `agent_skills` | dotfiles のリンク（4。`~/.claude` が実体のディレクトリだとリンクを張れない）と mise の node（8） |
 
 ## 壊してはいけない決まり
 
@@ -248,13 +250,14 @@ macsetup/
 │   ├── doctor.yaml             # 点検プレイブック（読むだけ）
 │   ├── secrets.yaml            # 秘密と記録の持ち出し・持ち込み
 │   ├── hosts                   # localhost のみ
-│   └── roles/                  # 17 ロール
+│   └── roles/                  # 18 ロール
 │       ├── dotfiles_repo/      # dotfiles の clone/pull + hooks 設定
 │       ├── homebrew/           # Brewfile によるパッケージ管理
 │       ├── macos/              # macOS システム設定
 │       ├── dotfiles/           # シンボリックリンク作成
 │       ├── github/             # GitHub CLI 認証 + SSH 鍵
 │       ├── repos/              # 夜間の自動実行が前提にする手元の複製
+│       ├── mcp/                # 場所ごとの MCP サーバーの設定（正本は dotfiles の mcp/servers.json）
 │       ├── mise/               # 言語ツール
 │       ├── uv_tools/           # 版を固定した uv の道具（nlm）
 │       ├── go/                 # Go バイナリ
